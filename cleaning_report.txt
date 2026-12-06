@@ -1,0 +1,23 @@
+read: 1,119,718
+invalid id or date: 0
+before 2018: 137,925
+duplicates: 0
+invalid numeric posted_speed_limit: 0
+invalid numeric lane_cnt: 0
+invalid numeric street_no: 0
+invalid numeric num_units: 0
+invalid numeric latitude: 0
+invalid numeric longitude: 0
+invalid numeric injuries_total: 0
+invalid numeric injuries_fatal: 0
+invalid numeric injuries_incapacitating: 0
+invalid numeric injuries_non_incapacitating: 0
+invalid numeric injuries_reported_not_evident: 0
+invalid numeric injuries_no_indication: 0
+invalid numeric injuries_unknown: 0
+kept without coordinates: 8,351
+kept: 981,793
+Date range: 2018-01-01 00:00:00 to 2026-12-06 02:05:00
+Latest year may be incomplete: 2026
+Year counts: {2018: 118952, 2019: 117764, 2020: 92096, 2021: 108767, 2022: 108413, 2023: 110754, 2024: 112056, 2025: 109120, 2026: 103871}
+Severity counts: {'Non-injury': 829235, 'Injury': 149296, 'Unknown': 2196, 'Fatal': 1066}
