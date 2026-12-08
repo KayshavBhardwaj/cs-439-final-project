@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+cleaned_crashes/
+Traffic_Crashes_*.csv
+export.csv
+crashes_cleaned.csv*
+*.png

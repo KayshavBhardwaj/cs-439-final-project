@@ -1,0 +1,923 @@
+{
+  "n_records": 978970,
+  "baseline_injury_pct": 15.35,
+  "roc_auc": 0.8126,
+  "accuracy": 0.7422,
+  "scale_pos_weight": 5.5157,
+  "confusion_matrix": [
+    [
+      124203,
+      41541
+    ],
+    [
+      8935,
+      21115
+    ]
+  ],
+  "numeric_features": [
+    "posted_speed_limit",
+    "num_units",
+    "hour",
+    "day_of_week",
+    "month"
+  ],
+  "categorical_features": [
+    "first_crash_type",
+    "intersection_related",
+    "trafficway_type",
+    "roadway_surface_cond",
+    "lighting_condition",
+    "weather_condition",
+    "traffic_control_device",
+    "road_defect",
+    "work_zone"
+  ],
+  "all_features": [
+    "posted_speed_limit",
+    "num_units",
+    "hour",
+    "day_of_week",
+    "month",
+    "first_crash_type",
+    "intersection_related",
+    "trafficway_type",
+    "roadway_surface_cond",
+    "lighting_condition",
+    "weather_condition",
+    "traffic_control_device",
+    "road_defect",
+    "work_zone"
+  ],
+  "feature_labels": {
+    "first_crash_type": "First Crash Type",
+    "intersection_related": "Intersection Related",
+    "num_units": "Vehicles Involved (Num Units)",
+    "trafficway_type": "Trafficway Type",
+    "roadway_surface_cond": "Roadway Surface",
+    "posted_speed_limit": "Posted Speed Limit (mph)",
+    "lighting_condition": "Lighting Condition",
+    "weather_condition": "Weather Condition",
+    "hour": "Hour of Day",
+    "traffic_control_device": "Traffic Control Device",
+    "road_defect": "Road Defect",
+    "month": "Month",
+    "day_of_week": "Day of Week",
+    "work_zone": "Work Zone"
+  },
+  "categories": {
+    "first_crash_type": [
+      "ANGLE",
+      "ANIMAL",
+      "FIXED OBJECT",
+      "HEAD ON",
+      "OTHER NONCOLLISION",
+      "OTHER OBJECT",
+      "OVERTURNED",
+      "PARKED MOTOR VEHICLE",
+      "PEDALCYCLIST",
+      "PEDESTRIAN",
+      "REAR END",
+      "REAR TO FRONT",
+      "REAR TO REAR",
+      "REAR TO SIDE",
+      "SIDESWIPE OPPOSITE DIRECTION",
+      "SIDESWIPE SAME DIRECTION",
+      "TRAIN",
+      "TURNING"
+    ],
+    "intersection_related": [
+      "N",
+      "Y"
+    ],
+    "trafficway_type": [
+      "ALLEY",
+      "CENTER TURN LANE",
+      "DIVIDED - W/MEDIAN (NOT RAISED)",
+      "DIVIDED - W/MEDIAN BARRIER",
+      "DRIVEWAY",
+      "FIVE POINT, OR MORE",
+      "FOUR WAY",
+      "L-INTERSECTION",
+      "NOT DIVIDED",
+      "NOT REPORTED",
+      "ONE-WAY",
+      "OTHER",
+      "PARKING LOT",
+      "RAMP",
+      "ROUNDABOUT",
+      "T-INTERSECTION",
+      "TRAFFIC ROUTE",
+      "UNKNOWN",
+      "UNKNOWN INTERSECTION TYPE",
+      "Y-INTERSECTION"
+    ],
+    "roadway_surface_cond": [
+      "DRY",
+      "ICE",
+      "OTHER",
+      "SAND, MUD, DIRT",
+      "SNOW OR SLUSH",
+      "UNKNOWN",
+      "WET"
+    ],
+    "lighting_condition": [
+      "DARKNESS",
+      "DARKNESS, LIGHTED ROAD",
+      "DAWN",
+      "DAYLIGHT",
+      "DUSK",
+      "UNKNOWN"
+    ],
+    "weather_condition": [
+      "BLOWING SAND, SOIL, DIRT",
+      "BLOWING SNOW",
+      "CLEAR",
+      "CLOUDY/OVERCAST",
+      "FOG/SMOKE/HAZE",
+      "FREEZING RAIN/DRIZZLE",
+      "OTHER",
+      "RAIN",
+      "SEVERE CROSS WIND GATE",
+      "SLEET/HAIL",
+      "SNOW",
+      "UNKNOWN"
+    ],
+    "traffic_control_device": [
+      "BICYCLE CROSSING SIGN",
+      "DELINEATORS",
+      "FLASHING CONTROL SIGNAL",
+      "LANE USE MARKING",
+      "NO CONTROLS",
+      "NO PASSING",
+      "OTHER",
+      "OTHER RAILROAD CROSSING",
+      "OTHER REG. SIGN",
+      "OTHER WARNING SIGN",
+      "PEDESTRIAN CROSSING SIGN",
+      "POLICE/FLAGMAN",
+      "RAILROAD CROSSING GATE",
+      "RR CROSSING SIGN",
+      "SCHOOL ZONE",
+      "STOP SIGN/FLASHER",
+      "TRAFFIC SIGNAL",
+      "UNKNOWN",
+      "YIELD"
+    ],
+    "road_defect": [
+      "DEBRIS ON ROADWAY",
+      "NO DEFECTS",
+      "OTHER",
+      "RUT, HOLES",
+      "SHOULDER DEFECT",
+      "UNKNOWN",
+      "WORN SURFACE"
+    ],
+    "work_zone": [
+      "N",
+      "Y"
+    ]
+  },
+  "defaults": {
+    "first_crash_type": "PARKED MOTOR VEHICLE",
+    "intersection_related": "N",
+    "trafficway_type": "NOT DIVIDED",
+    "roadway_surface_cond": "DRY",
+    "lighting_condition": "DAYLIGHT",
+    "weather_condition": "CLEAR",
+    "traffic_control_device": "NO CONTROLS",
+    "road_defect": "NO DEFECTS",
+    "work_zone": "N",
+    "posted_speed_limit": 30,
+    "num_units": 2,
+    "hour": 16,
+    "day_of_week": 5,
+    "month": 7
+  },
+  "feature_importances": [
+    {
+      "feature": "first_crash_type",
+      "label": "First Crash Type",
+      "importance": 0.37355393171310425
+    },
+    {
+      "feature": "intersection_related",
+      "label": "Intersection Related",
+      "importance": 0.3420332670211792
+    },
+    {
+      "feature": "num_units",
+      "label": "Vehicles Involved (Num Units)",
+      "importance": 0.12256993353366852
+    },
+    {
+      "feature": "trafficway_type",
+      "label": "Trafficway Type",
+      "importance": 0.030723588541150093
+    },
+    {
+      "feature": "roadway_surface_cond",
+      "label": "Roadway Surface",
+      "importance": 0.0284748338162899
+    },
+    {
+      "feature": "posted_speed_limit",
+      "label": "Posted Speed Limit (mph)",
+      "importance": 0.022611144930124283
+    },
+    {
+      "feature": "lighting_condition",
+      "label": "Lighting Condition",
+      "importance": 0.02251783385872841
+    },
+    {
+      "feature": "road_defect",
+      "label": "Road Defect",
+      "importance": 0.012873582541942596
+    },
+    {
+      "feature": "hour",
+      "label": "Hour of Day",
+      "importance": 0.011569720692932606
+    },
+    {
+      "feature": "weather_condition",
+      "label": "Weather Condition",
+      "importance": 0.00907436665147543
+    },
+    {
+      "feature": "traffic_control_device",
+      "label": "Traffic Control Device",
+      "importance": 0.008783707395195961
+    },
+    {
+      "feature": "month",
+      "label": "Month",
+      "importance": 0.006410767324268818
+    },
+    {
+      "feature": "day_of_week",
+      "label": "Day of Week",
+      "importance": 0.004557416308671236
+    },
+    {
+      "feature": "work_zone",
+      "label": "Work Zone",
+      "importance": 0.00424594571813941
+    }
+  ],
+  "breakdowns": {
+    "first_crash_type": [
+      {
+        "label": "PARKED MOTOR VEHICLE",
+        "count": 225853,
+        "injury_pct": 3.91
+      },
+      {
+        "label": "REAR END",
+        "count": 204687,
+        "injury_pct": 14.48
+      },
+      {
+        "label": "SIDESWIPE SAME DIRECTION",
+        "count": 151786,
+        "injury_pct": 5.89
+      },
+      {
+        "label": "TURNING",
+        "count": 143835,
+        "injury_pct": 17.81
+      },
+      {
+        "label": "ANGLE",
+        "count": 106466,
+        "injury_pct": 24.64
+      },
+      {
+        "label": "FIXED OBJECT",
+        "count": 45433,
+        "injury_pct": 18.18
+      },
+      {
+        "label": "PEDESTRIAN",
+        "count": 24828,
+        "injury_pct": 87.92
+      },
+      {
+        "label": "PEDALCYCLIST",
+        "count": 17790,
+        "injury_pct": 71.79
+      },
+      {
+        "label": "SIDESWIPE OPPOSITE DIRECTION",
+        "count": 13231,
+        "injury_pct": 11.89
+      },
+      {
+        "label": "REAR TO FRONT",
+        "count": 12818,
+        "injury_pct": 5.05
+      },
+      {
+        "label": "OTHER OBJECT",
+        "count": 10038,
+        "injury_pct": 16.3
+      },
+      {
+        "label": "HEAD ON",
+        "count": 8060,
+        "injury_pct": 35.35
+      },
+      {
+        "label": "REAR TO SIDE",
+        "count": 7531,
+        "injury_pct": 6.92
+      },
+      {
+        "label": "OTHER NONCOLLISION",
+        "count": 2627,
+        "injury_pct": 18.73
+      },
+      {
+        "label": "REAR TO REAR",
+        "count": 2589,
+        "injury_pct": 2.09
+      },
+      {
+        "label": "ANIMAL",
+        "count": 753,
+        "injury_pct": 7.17
+      },
+      {
+        "label": "OVERTURNED",
+        "count": 593,
+        "injury_pct": 45.53
+      },
+      {
+        "label": "TRAIN",
+        "count": 52,
+        "injury_pct": 48.08
+      }
+    ],
+    "intersection_related": [
+      {
+        "label": "N",
+        "count": 760774,
+        "injury_pct": 11.75
+      },
+      {
+        "label": "Y",
+        "count": 218196,
+        "injury_pct": 27.9
+      }
+    ],
+    "trafficway_type": [
+      {
+        "label": "NOT DIVIDED",
+        "count": 413215,
+        "injury_pct": 14.48
+      },
+      {
+        "label": "DIVIDED - W/MEDIAN (NOT RAISED)",
+        "count": 145102,
+        "injury_pct": 16.9
+      },
+      {
+        "label": "ONE-WAY",
+        "count": 119816,
+        "injury_pct": 8.71
+      },
+      {
+        "label": "FOUR WAY",
+        "count": 89111,
+        "injury_pct": 29.31
+      },
+      {
+        "label": "PARKING LOT",
+        "count": 64209,
+        "injury_pct": 4.68
+      },
+      {
+        "label": "DIVIDED - W/MEDIAN BARRIER",
+        "count": 53070,
+        "injury_pct": 20.24
+      },
+      {
+        "label": "OTHER",
+        "count": 25484,
+        "injury_pct": 13.2
+      },
+      {
+        "label": "T-INTERSECTION",
+        "count": 17680,
+        "injury_pct": 26.3
+      },
+      {
+        "label": "ALLEY",
+        "count": 16179,
+        "injury_pct": 9.98
+      },
+      {
+        "label": "UNKNOWN",
+        "count": 11616,
+        "injury_pct": 7.07
+      },
+      {
+        "label": "CENTER TURN LANE",
+        "count": 6357,
+        "injury_pct": 22.53
+      },
+      {
+        "label": "UNKNOWN INTERSECTION TYPE",
+        "count": 3546,
+        "injury_pct": 25.52
+      },
+      {
+        "label": "RAMP",
+        "count": 3058,
+        "injury_pct": 13.64
+      },
+      {
+        "label": "DRIVEWAY",
+        "count": 3002,
+        "injury_pct": 11.83
+      },
+      {
+        "label": "FIVE POINT, OR MORE",
+        "count": 2014,
+        "injury_pct": 28.75
+      },
+      {
+        "label": "TRAFFIC ROUTE",
+        "count": 1964,
+        "injury_pct": 25.87
+      },
+      {
+        "label": "Y-INTERSECTION",
+        "count": 1869,
+        "injury_pct": 25.31
+      },
+      {
+        "label": "NOT REPORTED",
+        "count": 994,
+        "injury_pct": 33.2
+      },
+      {
+        "label": "ROUNDABOUT",
+        "count": 429,
+        "injury_pct": 18.65
+      },
+      {
+        "label": "L-INTERSECTION",
+        "count": 255,
+        "injury_pct": 23.53
+      }
+    ],
+    "roadway_surface_cond": [
+      {
+        "label": "DRY",
+        "count": 714738,
+        "injury_pct": 16.04
+      },
+      {
+        "label": "WET",
+        "count": 121793,
+        "injury_pct": 18.8
+      },
+      {
+        "label": "UNKNOWN",
+        "count": 101813,
+        "injury_pct": 7.7
+      },
+      {
+        "label": "SNOW OR SLUSH",
+        "count": 30875,
+        "injury_pct": 11.46
+      },
+      {
+        "label": "ICE",
+        "count": 6791,
+        "injury_pct": 12.81
+      },
+      {
+        "label": "OTHER",
+        "count": 2645,
+        "injury_pct": 16.48
+      },
+      {
+        "label": "SAND, MUD, DIRT",
+        "count": 315,
+        "injury_pct": 12.7
+      }
+    ],
+    "lighting_condition": [
+      {
+        "label": "DAYLIGHT",
+        "count": 626014,
+        "injury_pct": 14.81
+      },
+      {
+        "label": "DARKNESS, LIGHTED ROAD",
+        "count": 214438,
+        "injury_pct": 19.22
+      },
+      {
+        "label": "UNKNOWN",
+        "count": 51410,
+        "injury_pct": 4.74
+      },
+      {
+        "label": "DARKNESS",
+        "count": 43968,
+        "injury_pct": 14.89
+      },
+      {
+        "label": "DUSK",
+        "count": 26851,
+        "injury_pct": 16.66
+      },
+      {
+        "label": "DAWN",
+        "count": 16289,
+        "injury_pct": 17.63
+      }
+    ],
+    "weather_condition": [
+      {
+        "label": "CLEAR",
+        "count": 766524,
+        "injury_pct": 15.81
+      },
+      {
+        "label": "RAIN",
+        "count": 79482,
+        "injury_pct": 18.93
+      },
+      {
+        "label": "UNKNOWN",
+        "count": 63498,
+        "injury_pct": 5.74
+      },
+      {
+        "label": "SNOW",
+        "count": 31366,
+        "injury_pct": 12.83
+      },
+      {
+        "label": "CLOUDY/OVERCAST",
+        "count": 29012,
+        "injury_pct": 16.13
+      },
+      {
+        "label": "OTHER",
+        "count": 3183,
+        "injury_pct": 18.85
+      },
+      {
+        "label": "FREEZING RAIN/DRIZZLE",
+        "count": 2594,
+        "injury_pct": 17.15
+      },
+      {
+        "label": "FOG/SMOKE/HAZE",
+        "count": 1460,
+        "injury_pct": 19.32
+      },
+      {
+        "label": "SLEET/HAIL",
+        "count": 1081,
+        "injury_pct": 17.48
+      },
+      {
+        "label": "BLOWING SNOW",
+        "count": 624,
+        "injury_pct": 19.39
+      },
+      {
+        "label": "SEVERE CROSS WIND GATE",
+        "count": 123,
+        "injury_pct": 13.01
+      },
+      {
+        "label": "BLOWING SAND, SOIL, DIRT",
+        "count": 23,
+        "injury_pct": 17.39
+      }
+    ],
+    "traffic_control_device": [
+      {
+        "label": "NO CONTROLS",
+        "count": 545336,
+        "injury_pct": 11.48
+      },
+      {
+        "label": "TRAFFIC SIGNAL",
+        "count": 270801,
+        "injury_pct": 21.09
+      },
+      {
+        "label": "STOP SIGN/FLASHER",
+        "count": 98257,
+        "injury_pct": 23.06
+      },
+      {
+        "label": "UNKNOWN",
+        "count": 49569,
+        "injury_pct": 9.64
+      },
+      {
+        "label": "OTHER",
+        "count": 6980,
+        "injury_pct": 16.5
+      },
+      {
+        "label": "YIELD",
+        "count": 1549,
+        "injury_pct": 26.4
+      },
+      {
+        "label": "OTHER REG. SIGN",
+        "count": 1202,
+        "injury_pct": 12.56
+      },
+      {
+        "label": "PEDESTRIAN CROSSING SIGN",
+        "count": 972,
+        "injury_pct": 55.35
+      },
+      {
+        "label": "LANE USE MARKING",
+        "count": 793,
+        "injury_pct": 17.65
+      },
+      {
+        "label": "OTHER WARNING SIGN",
+        "count": 761,
+        "injury_pct": 16.03
+      },
+      {
+        "label": "RAILROAD CROSSING GATE",
+        "count": 591,
+        "injury_pct": 17.6
+      },
+      {
+        "label": "FLASHING CONTROL SIGNAL",
+        "count": 533,
+        "injury_pct": 27.39
+      },
+      {
+        "label": "SCHOOL ZONE",
+        "count": 413,
+        "injury_pct": 25.91
+      },
+      {
+        "label": "DELINEATORS",
+        "count": 341,
+        "injury_pct": 20.82
+      },
+      {
+        "label": "POLICE/FLAGMAN",
+        "count": 321,
+        "injury_pct": 20.25
+      },
+      {
+        "label": "RR CROSSING SIGN",
+        "count": 251,
+        "injury_pct": 12.75
+      },
+      {
+        "label": "OTHER RAILROAD CROSSING",
+        "count": 186,
+        "injury_pct": 19.35
+      },
+      {
+        "label": "NO PASSING",
+        "count": 69,
+        "injury_pct": 20.29
+      },
+      {
+        "label": "BICYCLE CROSSING SIGN",
+        "count": 45,
+        "injury_pct": 64.44
+      }
+    ],
+    "road_defect": [
+      {
+        "label": "NO DEFECTS",
+        "count": 752331,
+        "injury_pct": 16.01
+      },
+      {
+        "label": "UNKNOWN",
+        "count": 209744,
+        "injury_pct": 12.98
+      },
+      {
+        "label": "RUT, HOLES",
+        "count": 5651,
+        "injury_pct": 9.38
+      },
+      {
+        "label": "OTHER",
+        "count": 5039,
+        "injury_pct": 15.88
+      },
+      {
+        "label": "WORN SURFACE",
+        "count": 4079,
+        "injury_pct": 21.35
+      },
+      {
+        "label": "SHOULDER DEFECT",
+        "count": 1431,
+        "injury_pct": 16.91
+      },
+      {
+        "label": "DEBRIS ON ROADWAY",
+        "count": 695,
+        "injury_pct": 19.28
+      }
+    ],
+    "work_zone": [
+      {
+        "label": "N",
+        "count": 975375,
+        "injury_pct": 15.34
+      },
+      {
+        "label": "Y",
+        "count": 3595,
+        "injury_pct": 17.05
+      }
+    ],
+    "posted_speed_limit": [
+      {
+        "label": "1-20 mph",
+        "count": 106784,
+        "injury_pct": 7.72
+      },
+      {
+        "label": "25-30 mph",
+        "count": 789772,
+        "injury_pct": 15.98
+      },
+      {
+        "label": "35-40 mph",
+        "count": 70291,
+        "injury_pct": 19.73
+      },
+      {
+        "label": "45-50 mph",
+        "count": 6674,
+        "injury_pct": 20.2
+      },
+      {
+        "label": "55+ mph",
+        "count": 1043,
+        "injury_pct": 18.79
+      }
+    ],
+    "num_units": [
+      {
+        "label": "1 unit(s)",
+        "count": 53500,
+        "injury_pct": 17.05
+      },
+      {
+        "label": "2 unit(s)",
+        "count": 855754,
+        "injury_pct": 14.06
+      },
+      {
+        "label": "3 unit(s)",
+        "count": 55097,
+        "injury_pct": 28.32
+      },
+      {
+        "label": "4+ units",
+        "count": 14619,
+        "injury_pct": 35.39
+      }
+    ],
+    "hour": [
+      {
+        "label": "Late Night (0-5)",
+        "count": 94981,
+        "injury_pct": 18.31
+      },
+      {
+        "label": "Morning (6-11)",
+        "count": 253213,
+        "injury_pct": 13.98
+      },
+      {
+        "label": "Afternoon (12-17)",
+        "count": 403363,
+        "injury_pct": 14.41
+      },
+      {
+        "label": "Evening (18-23)",
+        "count": 227413,
+        "injury_pct": 17.3
+      }
+    ],
+    "day_of_week": [
+      {
+        "label": "Mon",
+        "count": 134014,
+        "injury_pct": 15.05
+      },
+      {
+        "label": "Tue",
+        "count": 138771,
+        "injury_pct": 15.18
+      },
+      {
+        "label": "Wed",
+        "count": 139519,
+        "injury_pct": 15.24
+      },
+      {
+        "label": "Thu",
+        "count": 141997,
+        "injury_pct": 15.31
+      },
+      {
+        "label": "Fri",
+        "count": 157369,
+        "injury_pct": 14.93
+      },
+      {
+        "label": "Sat",
+        "count": 143755,
+        "injury_pct": 15.44
+      },
+      {
+        "label": "Sun",
+        "count": 123545,
+        "injury_pct": 16.45
+      }
+    ],
+    "month": [
+      {
+        "label": "Jan",
+        "count": 76472,
+        "injury_pct": 13.85
+      },
+      {
+        "label": "Feb",
+        "count": 74080,
+        "injury_pct": 13.02
+      },
+      {
+        "label": "Mar",
+        "count": 77035,
+        "injury_pct": 14.4
+      },
+      {
+        "label": "Apr",
+        "count": 76204,
+        "injury_pct": 14.86
+      },
+      {
+        "label": "May",
+        "count": 88270,
+        "injury_pct": 15.66
+      },
+      {
+        "label": "Jun",
+        "count": 88371,
+        "injury_pct": 16.07
+      },
+      {
+        "label": "Jul",
+        "count": 87931,
+        "injury_pct": 16.59
+      },
+      {
+        "label": "Aug",
+        "count": 87776,
+        "injury_pct": 16.5
+      },
+      {
+        "label": "Sep",
+        "count": 85486,
+        "injury_pct": 16.45
+      },
+      {
+        "label": "Oct",
+        "count": 87622,
+        "injury_pct": 16.29
+      },
+      {
+        "label": "Nov",
+        "count": 78484,
+        "injury_pct": 15.28
+      },
+      {
+        "label": "Dec",
+        "count": 71239,
+        "injury_pct": 14.31
+      }
+    ]
+  }
+}
