@@ -1,57 +1,47 @@
-"""XGBoost feature importance, empirical breakdown, and risk gauge charts.
-
-Loads the pre-trained XGBoost crash-severity model and summary metadata
-created by `train_xgboost.py` and uses the team's colorblind-safe Paul Tol
-palette (`#4477aa`, `#ee9933`, `#cc3311`) to match `geospatial.py` and
-`statistical.py`.
-"""
-
 import argparse
 import json
-from pathlib import Path
-
+import os
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from xgboost import XGBClassifier
 
-
+# paul tol colors matching geospatial.py and statistical.py
 TEAM_BLUE = "#4477aa"
 TEAM_ORANGE = "#ee9933"
 TEAM_RED = "#cc3311"
 TEAM_GRAY = "#888888"
 
 
-def load_xgb_artifacts(artifacts_dir=Path("xgb_artifacts")):
-    """Load the saved XGBoost classifier and metadata dictionary."""
-    artifacts_dir = Path(artifacts_dir)
-    model_path = artifacts_dir / "crash_severity_model.json"
-    meta_path = artifacts_dir / "model_metadata.json"
+# load saved xgboost model and metadata json from xgb_artifacts folder
+def load_xgb_artifacts(artifacts_dir="xgb_artifacts"):
+    artifacts_dir = str(artifacts_dir)
+    model_path = os.path.join(artifacts_dir, "crash_severity_model.json")
+    meta_path = os.path.join(artifacts_dir, "model_metadata.json")
 
-    if not model_path.exists() or not meta_path.exists():
+    if not os.path.exists(model_path) or not os.path.exists(meta_path):
         raise FileNotFoundError(
-            f"Missing XGBoost artifacts in {artifacts_dir}. Run train_xgboost.py first."
+            "Missing XGBoost artifacts in " + artifacts_dir + ". Run train_xgboost.py first."
         )
 
+    # load trained xgboost classifier
     model = XGBClassifier()
     model.load_model(model_path)
 
-    with meta_path.open("r", encoding="utf-8") as f:
+    # load feature lists, categories, and precomputed breakdowns
+    with open(meta_path, "r", encoding="utf-8") as f:
         metadata = json.load(f)
 
     return model, metadata
 
 
+# predict calibrated injury probability for one user-selected crash scenario
 def predict_injury_probability(model, metadata, user_inputs):
-    """Predict calibrated injury/fatal probability for a single crash scenario.
-
-    `scale_pos_weight` was used during training to handle class imbalance, which
-    shifts raw model probabilities upward. Converting back via Bayes' odds rule
-    gives a calibrated probability comparable to the citywide baseline rate.
-    """
+    # start with default values and apply user overrides
     row = dict(metadata["defaults"])
     row.update(user_inputs)
 
+    # build 1-row dataframe with exact category lists used during training
     data = {}
     cat_features = set(metadata["categorical_features"])
     for col in metadata["all_features"]:
@@ -64,6 +54,7 @@ def predict_injury_probability(model, metadata, user_inputs):
     row_df = pd.DataFrame(data)
     raw_prob = float(model.predict_proba(row_df)[0, 1])
 
+    # convert weighted probability back to real-world scale using scale_pos_weight
     weight = float(metadata.get("scale_pos_weight", 1.0))
     raw_prob = min(max(raw_prob, 1e-6), 1.0 - 1e-6)
     calibrated_odds = (raw_prob / (1.0 - raw_prob)) / max(weight, 1e-6)
@@ -71,24 +62,31 @@ def predict_injury_probability(model, metadata, user_inputs):
     return float(calibrated_prob)
 
 
+# draw horizontal bar chart of xgboost gain feature importances
 def plot_feature_importance(ax, metadata, top_n=14, selected_feature=None):
-    """Plot horizontal bar chart of XGBoost Gain feature importances on `ax`."""
+    # clear old plot
     ax.clear()
 
+    # take top features and reverse so largest is at the top of barh
     items = metadata["feature_importances"][:top_n]
     items = list(reversed(items))
 
-    labels = [item["label"] for item in items]
-    scores = [item["importance"] * 100.0 for item in items]
-
-    colors = [
-        TEAM_ORANGE if item["feature"] == selected_feature else TEAM_BLUE
-        for item in items
-    ]
+    labels = []
+    scores = []
+    colors = []
+    for item in items:
+        labels.append(item["label"])
+        scores.append(item["importance"] * 100.0)
+        # highlight the inspected feature in orange and keep others blue
+        if item["feature"] == selected_feature:
+            colors.append(TEAM_ORANGE)
+        else:
+            colors.append(TEAM_BLUE)
 
     y_pos = np.arange(len(labels))
     bars = ax.barh(y_pos, scores, color=colors, edgecolor="none", height=0.72)
 
+    # label axes and title
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=8.5)
     ax.set_xlabel("Relative Feature Importance (% of Total Gain)")
@@ -101,6 +99,7 @@ def plot_feature_importance(ax, metadata, top_n=14, selected_feature=None):
     max_score = max(scores) if scores else 1.0
     ax.set_xlim(0, max_score * 1.18)
 
+    # write percentage next to each bar
     for bar, val in zip(bars, scores):
         ax.text(
             val + max_score * 0.015,
@@ -112,32 +111,47 @@ def plot_feature_importance(ax, metadata, top_n=14, selected_feature=None):
         )
 
 
+# draw horizontal bar chart of real injury rates for each category of a feature
 def plot_feature_breakdown(ax, metadata, feature_name, top_k=10):
-    """Plot empirical injury rate (%) across categories/bins of `feature_name`."""
+    # clear old plot
     ax.clear()
 
     entries = metadata["breakdowns"].get(feature_name, [])
     if not entries:
-        ax.text(0.5, 0.5, f"No breakdown available for {feature_name}", ha="center", va="center")
+        ax.text(0.5, 0.5, "No breakdown available for " + str(feature_name), ha="center", va="center")
         ax.set_axis_off()
         return
 
+    # limit long categorical lists to top_k most common categories
     if feature_name in metadata["categorical_features"] and len(entries) > top_k:
         entries = entries[:top_k]
 
+    # sort ascending so highest injury rate bar sits at the top
     entries = sorted(entries, key=lambda e: e["injury_pct"])
 
-    labels = [e["label"].title() if e["label"].isupper() else e["label"] for e in entries]
-    labels = [lbl if len(lbl) <= 26 else lbl[:24] + ".." for lbl in labels]
-    rates = [e["injury_pct"] for e in entries]
-    counts = [e["count"] for e in entries]
-
+    labels = []
+    rates = []
+    counts = []
+    colors = []
     baseline = float(metadata["baseline_injury_pct"])
-    colors = [TEAM_ORANGE if r >= baseline else TEAM_BLUE for r in rates]
+
+    for e in entries:
+        lbl = e["label"].title() if e["label"].isupper() else e["label"]
+        # shorten very long category names so y ticks fit cleanly
+        if len(lbl) > 26:
+            lbl = lbl[:24] + ".."
+        labels.append(lbl)
+        rates.append(e["injury_pct"])
+        counts.append(e["count"])
+        if e["injury_pct"] >= baseline:
+            colors.append(TEAM_ORANGE)
+        else:
+            colors.append(TEAM_BLUE)
 
     y_pos = np.arange(len(labels))
     bars = ax.barh(y_pos, rates, color=colors, height=0.7)
 
+    # draw dashed vertical line for citywide average
     ax.axvline(baseline, color="#333333", linestyle="--", linewidth=1.3, label=f"Citywide Avg ({baseline:.1f}%)")
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=8)
@@ -151,6 +165,7 @@ def plot_feature_breakdown(ax, metadata, feature_name, top_k=10):
     max_rate = max(max(rates), baseline) if rates else baseline
     ax.set_xlim(0, max_rate * 1.28)
 
+    # label each bar with rate and sample size n
     for bar, rate, cnt in zip(bars, rates, counts):
         ax.text(
             rate + max_rate * 0.015,
@@ -163,14 +178,16 @@ def plot_feature_breakdown(ax, metadata, feature_name, top_k=10):
         )
 
 
+# draw predicted risk bar vs citywide average baseline
 def plot_prediction_gauge(ax, prob, baseline_pct):
-    """Plot a horizontal comparison between baseline risk and predicted risk."""
+    # clear old gauge
     ax.clear()
 
     pred_pct = prob * 100.0
     categories = ["Citywide Average", "Selected Scenario"]
     values = [baseline_pct, pred_pct]
 
+    # pick bar color and text label based on risk level
     if pred_pct < baseline_pct:
         scenario_color = TEAM_BLUE
         risk_label = "Below Average Risk"
@@ -188,6 +205,7 @@ def plot_prediction_gauge(ax, prob, baseline_pct):
     ax.set_title(f"Scenario Risk Estimate: {pred_pct:.1f}% ({risk_label})", fontweight="bold", fontsize=9.5)
     ax.grid(axis="x", linestyle="--", alpha=0.35)
 
+    # put exact percentage next to both bars
     for bar, val in zip(bars, values):
         ax.text(
             min(val + 1.5, 88),
@@ -201,12 +219,14 @@ def plot_prediction_gauge(ax, prob, baseline_pct):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Preview XGBoost severity charts.")
-    parser.add_argument("--artifacts-dir", type=Path, default=Path("xgb_artifacts"))
-    parser.add_argument("--feature", default="first_crash_type", help="Feature to inspect")
-    parser.add_argument("--save", type=Path, default=None, help="Optional output image path")
+    # parse command line arguments
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--artifacts-dir", default="xgb_artifacts")
+    parser.add_argument("--feature", default="first_crash_type")
+    parser.add_argument("--save", default=None)
     args = parser.parse_args()
 
+    # load model and draw feature importance + breakdown preview
     model, metadata = load_xgb_artifacts(args.artifacts_dir)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.5))
 
@@ -214,6 +234,7 @@ def main():
     plot_feature_breakdown(ax2, metadata, args.feature)
     fig.tight_layout()
 
+    # test one sample prediction in terminal
     sample_prob = predict_injury_probability(
         model,
         metadata,
@@ -228,7 +249,7 @@ def main():
 
     if args.save:
         fig.savefig(args.save, dpi=150)
-        print(f"Saved preview chart to {args.save}")
+        print("Saved preview chart to", args.save)
     else:
         plt.show()
 
