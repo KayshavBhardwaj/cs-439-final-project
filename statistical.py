@@ -1,15 +1,16 @@
 """Statistical crash explorer: standalone or embedded in the team application."""
 import argparse
 import calendar
+import textwrap
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
-from matplotlib.ticker import PercentFormatter
+from matplotlib.ticker import PercentFormatter, StrMethodFormatter
 from PyQt6.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout,
-                             QComboBox, QLabel, QPushButton)
+                             QComboBox, QLabel, QPushButton, QProgressBar)
 
 COLORS = {'Non-injury': '#4477aa', 'Injury': '#ee9933',
           'Fatal': '#cc3311', 'Unknown': '#888888'}
@@ -79,12 +80,25 @@ class CrashStatistics(QWidget):
         self.attribute = self.add_choice(panel, 'Compare severity by', list(ATTRIBUTES))
         self.x_choice = self.add_choice(panel, 'Scatterplot X', list(NUMERIC))
         self.y_choice = self.add_choice(panel, 'Scatterplot Y', ['Total injuries', 'Number of units', 'Posted speed limit (mph)'])
-        reset = QPushButton('Reset filters')
+        self.scale = self.add_choice(panel, 'Count scale', ['Linear', 'Logarithmic'])
+        reset = QPushButton('Reset all')
         reset.clicked.connect(self.reset_filters)
         panel.addWidget(reset)
         self.summary = QLabel()
         self.summary.setWordWrap(True)
         panel.addWidget(self.summary)
+        # Match the severity colors used by the geospatial explorer.
+        self.severity_rows = {}
+        for severity in SEVERITIES:
+            label = QLabel()
+            bar = QProgressBar()
+            bar.setRange(0, 10000)
+            bar.setTextVisible(False)
+            bar.setFixedHeight(10)
+            bar.setStyleSheet(f'QProgressBar {{ background: #555; border: 0; }} QProgressBar::chunk {{ background: {COLORS[severity]}; }}')
+            panel.addWidget(label)
+            panel.addWidget(bar)
+            self.severity_rows[severity] = (label, bar)
         panel.addStretch()
         self.details = QLabel('Hover over a bar or point for details.')
         self.details.setWordWrap(True)
@@ -102,7 +116,7 @@ class CrashStatistics(QWidget):
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
 
-        for combo in [*self.filters.values(), self.mode, self.attribute, self.x_choice, self.y_choice]:
+        for combo in [*self.filters.values(), self.mode, self.attribute, self.x_choice, self.y_choice, self.scale]:
             combo.currentIndexChanged.connect(self.redraw)
         self.canvas.mpl_connect('motion_notify_event', self.hover)
         self.redraw()
@@ -117,7 +131,7 @@ class CrashStatistics(QWidget):
 
     def reset_filters(self):
         # Reset every control without firing a separate redraw for each change.
-        controls = [*self.filters.values(), self.mode, self.attribute, self.x_choice, self.y_choice]
+        controls = [*self.filters.values(), self.mode, self.attribute, self.x_choice, self.y_choice, self.scale]
         for combo in controls:
             combo.blockSignals(True)
             combo.setCurrentIndex(0)
@@ -142,15 +156,18 @@ class CrashStatistics(QWidget):
         self.attribute.setEnabled(not scatter)
         self.x_choice.setEnabled(scatter)
         self.y_choice.setEnabled(scatter)
+        self.scale.setEnabled(not scatter and not percent)
         data = self.filtered_data(ignore_severity=percent)
         counts = data.severity.value_counts()
-        lines = [f'CRASH OVERVIEW\n\n{len(data):,} matching crashes']
-        for severity in SEVERITIES:
+        self.summary.setText(f'CRASH OVERVIEW\n\n{len(data):,} matching crashes')
+        for severity, (label, bar) in self.severity_rows.items():
             count = counts.get(severity, 0)
-            lines.append(f'{severity}: {count:,} ({100 * count / max(len(data), 1):.2f}%)')
-        self.summary.setText('\n\n'.join(lines))
+            share = 100 * count / max(len(data), 1)
+            label.setText(f'{severity}: {count:,} ({share:.2f}%)')
+            bar.setValue(round(share * 100))
         self.figure.clear()
         self.ax = self.figure.add_subplot(111)
+        self.ax.set_facecolor('#e8eef4')
         self.targets = []
         self.annotation = None
         self.details.setText('Hover over a bar or point for details.')
@@ -166,6 +183,12 @@ class CrashStatistics(QWidget):
             notes.extend(self.draw_scatter(data))
         else:
             notes.extend(self.draw_bars(data, percent))
+        # Show active filters in the title, excluding the ignored severity filter.
+        active = [f'{column.replace("_", " ").title()}: {combo.currentText()}'
+                  for column, combo in self.filters.items()
+                  if combo.currentIndex() and not (percent and column == 'severity')]
+        context = ' | '.join(active) or 'All crashes, 2018–2026'
+        self.ax.set_title(self.ax.get_title() + '\n' + textwrap.fill(context, 95), fontsize=11)
         self.status.setText(' | '.join(notes))
         self.canvas.draw_idle()
 
@@ -192,13 +215,28 @@ class CrashStatistics(QWidget):
                 if totals.iloc[j] < 10:
                     bar.set_hatch('//')
                 self.targets.append((bar, f'{table.index[j]}\n{severity}: {values[j]:,}\nCategory total: {totals.iloc[j]:,}\nShare: {shares[j]:.2f}%' + ('\nSmall sample (n < 10)' if totals.iloc[j] < 10 else '')))
-        labels = [str(v).replace('/', '/\n') for v in table.index]
-        self.ax.set_xticks(x, labels, rotation=35, ha='right', fontsize=8)
+        # Wrap category labels and show denominators on percentage charts.
+        labels = [textwrap.fill(str(v).replace('/', '/ '), 15) for v in table.index]
+        if percent:
+            labels = [f'{label}\n(n={n:,})' for label, n in zip(labels, totals)]
+        # Vertical labels prevent long weather names and sample sizes from overlapping.
+        # Constrained layout reserves the necessary space below the chart.
+        rotation = 90 if percent and len(labels) > 8 else 45 if percent else 25
+        self.ax.set_xticks(x, labels, rotation=rotation,
+                           ha='center' if rotation == 90 else 'right',
+                           fontsize=8)
         self.ax.set_ylabel('Share of crashes' if percent else 'Reported crashes')
         self.ax.set_title(f'{attribute} vs. crash severity')
         if percent:
             self.ax.set_ylim(0, 100)
             self.ax.yaxis.set_major_formatter(PercentFormatter(100))
+        elif self.scale.currentText() == 'Logarithmic':
+            # Zero-count bars cannot be represented on a logarithmic axis.
+            self.ax.set_yscale('log')
+            self.ax.set_ylim(bottom=0.8)
+            self.ax.set_ylabel('Reported crashes (log scale)')
+        else:
+            self.ax.yaxis.set_major_formatter(StrMethodFormatter('{x:,.0f}'))
         self.ax.legend(loc='upper left', bbox_to_anchor=(1, 1))
         self.ax.grid(axis='y', alpha=.2)
         return [f'{len(data) - int(totals.sum()):,} missing/invalid attribute values excluded.', 'Hatching: category n < 10.']
@@ -223,7 +261,13 @@ class CrashStatistics(QWidget):
         self.ax.set_ylabel(y_label)
         self.ax.set_title('Numerical crash attributes (bubble size = log count)')
         if self.targets:
-            self.ax.legend()
+            severity_legend = self.ax.legend(loc='upper right', title='Severity')
+            self.ax.add_artist(severity_legend)
+            # Use the same area transformation as the actual bubbles.
+            handles = [self.ax.scatter([], [], s=12 + 12*np.log1p(n),
+                                       color='#777777', alpha=.55, label=f'{n:,}')
+                       for n in (1, 100, 10000)]
+            self.ax.legend(handles=handles, title='Crashes per bubble', loc='upper left')
         self.ax.grid(alpha=.2)
         return [f'{len(data)-len(valid):,} missing/invalid values excluded.', 'Bubble size increases logarithmically with crash count.']
 
@@ -242,7 +286,10 @@ class CrashStatistics(QWidget):
                 _, group, severity, x, y = target
                 if len(info['ind']):
                     row = group.iloc[info['ind'][0]]
-                    self.details.setText(f'{severity}\n{x}: {row[x]:g}\n{y}: {row[y]:g}\nCrashes: {int(row["count"]):,}')
+                    # Display the same readable attribute names used on the axes.
+                    x_label = self.x_choice.currentText()
+                    y_label = self.y_choice.currentText()
+                    self.details.setText(f'{severity}\n{x_label}: {row[x]:g}\n{y_label}: {row[y]:g}\nCrashes: {int(row["count"]):,}')
             return
         self.details.setText('Hover over a bar or point for details.')
 
